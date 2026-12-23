@@ -1,5 +1,6 @@
 //! AirPlay Mirroring receiver application for Windows (FFmpeg D3D11VA + audio + GPU window).
 
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![forbid(unsafe_code)]
 
 use std::path::PathBuf;
