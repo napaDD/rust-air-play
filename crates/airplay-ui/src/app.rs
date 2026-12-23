@@ -261,7 +261,7 @@ impl ApplicationHandler<UiEvent> for MirrorApp {
             return;
         }
 
-        let mut attrs = WindowAttributes::default()
+        let attrs = WindowAttributes::default()
             .with_title(&self.config.title)
             .with_inner_size(LogicalSize::new(
                 self.config.initial_width,
@@ -270,9 +270,7 @@ impl ApplicationHandler<UiEvent> for MirrorApp {
             .with_window_icon(load_window_icon());
 
         #[cfg(target_os = "windows")]
-        {
-            attrs = attrs.with_taskbar_icon(load_taskbar_icon());
-        }
+        let attrs = attrs.with_taskbar_icon(load_taskbar_icon());
 
         let window = match event_loop.create_window(attrs) {
             Ok(win) => Arc::new(win),
