@@ -1,6 +1,8 @@
-# RustPlay
+# RustPlay — Open-Source AirPlay Screen Mirroring Receiver for Windows
 
-Mirror your iPhone, iPad, or Mac screen and audio to your Windows PC over your local Wi-Fi using Apple's built-in AirPlay. No extra app to install on your Apple device, no account, and nothing leaves your home network.
+Open-source AirPlay Screen Mirroring and audio receiver for Windows. Mirror your iPhone, iPad, or Mac screen and sound to your Windows PC over local Wi-Fi using Apple's built-in AirPlay—no ads, no watermarks, no extra app to install on your Apple device, and nothing leaves your home network.
+
+![RustPlay — Open-Source AirPlay Screen Mirroring Receiver for Windows](assets/preview.png)
 
 ## Download
 
