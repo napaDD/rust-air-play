@@ -1,0 +1,32 @@
+[package]
+name = "airplay-app"
+description = "RustPlay CLI and GUI AirPlay Mirroring & RAOP Audio receiver application for Windows"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[features]
+default = ["ffmpeg", "openh264"]
+ffmpeg = ["airplay-media/ffmpeg"]
+openh264 = ["airplay-media/openh264"]
+
+[dependencies]
+airplay-core.workspace = true
+airplay-media = { workspace = true, default-features = false }
+airplay-protocol.workspace = true
+airplay-ui.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+hex.workspace = true
+sha2.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,17 @@
+[package]
+name = "airplay-fairplay"
+description = "Pure-Rust FairPlay v3 (/fp-setup) handshake and AES session key unwrapping for AirPlay receivers"
+version.workspace = true
+edition.workspace = true
+license = "LGPL-3.0-or-later"
+repository.workspace = true
+homepage.workspace = true
+readme = "PROVENANCE.md"
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+thiserror.workspace = true
+
+[lints]
+workspace = true

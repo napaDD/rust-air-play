@@ -1,0 +1,102 @@
+name: Release Windows Installer
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-installer:
+    name: Build Windows Installer (x64)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Download and extract FFmpeg 8.1 LGPL shared SDK
+        shell: pwsh
+        run: |
+          $url = 'https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n8.1-latest-win64-lgpl-shared-8.1.zip'
+          $zipPath = Join-Path $env:RUNNER_TEMP 'ffmpeg.zip'
+          $extractDir = Join-Path $env:RUNNER_TEMP 'ffmpeg-extract'
+          $targetDir = Join-Path '${{ github.workspace }}' 'third_party\ffmpeg'
+
+          Invoke-WebRequest -Uri $url -OutFile $zipPath
+          Expand-Archive -Path $zipPath -DestinationPath $extractDir -Force
+
+          $topDir = Get-ChildItem -LiteralPath $extractDir -Directory | Select-Object -First 1
+          if (-not $topDir) {
+            throw 'FFmpeg archive did not contain a top-level directory.'
+          }
+
+          New-Item -ItemType Directory -Path (Split-Path $targetDir -Parent) -Force | Out-Null
+          if (Test-Path -LiteralPath $targetDir) {
+            Remove-Item -LiteralPath $targetDir -Recurse -Force
+          }
+          Move-Item -LiteralPath $topDir.FullName -Destination $targetDir
+
+          "FFMPEG_DIR=$targetDir" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Ensure LLVM libclang is installed
+        shell: pwsh
+        run: |
+          $llvmBin = 'C:\Program Files\LLVM\bin'
+          if (-not (Test-Path -LiteralPath (Join-Path $llvmBin 'libclang.dll'))) {
+            choco install llvm -y --no-progress
+          }
+          "LIBCLANG_PATH=$llvmBin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Ensure Inno Setup 6 is installed
+        shell: pwsh
+        run: |
+          $isccPaths = @(
+            'C:\Program Files (x86)\Inno Setup 6\ISCC.exe',
+            'C:\Program Files\Inno Setup 6\ISCC.exe'
+          )
+          $found = $isccPaths | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+          if (-not $found) {
+            choco install innosetup -y --no-progress
+          }
+
+      - name: Build RustPlay-Setup.exe
+        shell: pwsh
+        run: |
+          if ('${{ github.ref }}'.StartsWith('refs/tags/v')) {
+            $ver = '${{ github.ref_name }}'.TrimStart('v')
+            .\scripts\build-installer.ps1 -Version $ver
+          }
+          else {
+            .\scripts\build-installer.ps1
+          }
+
+      - name: Generate SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          $installer = 'dist\RustPlay-Setup.exe'
+          $hash = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  RustPlay-Setup.exe" | Set-Content -LiteralPath 'dist\SHA256SUMS.txt' -Encoding ascii
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RustPlay-Setup-x64
+          path: |
+            dist/RustPlay-Setup.exe
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/RustPlay-Setup.exe
+            dist/SHA256SUMS.txt
+          generate_release_notes: true

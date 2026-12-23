@@ -1,0 +1,59 @@
+[workspace]
+members = [
+    "crates/airplay-core",
+    "crates/airplay-fairplay",
+    "crates/airplay-protocol",
+    "crates/airplay-media",
+    "crates/airplay-ui",
+    "crates/airplay-app",
+]
+resolver = "2"
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
+license = "MIT"
+repository = "https://github.com/napaDD/rust-air-play"
+homepage = "https://github.com/napaDD/rust-air-play#readme"
+readme = "README.md"
+keywords = ["airplay", "mirroring", "raop", "wgpu", "windows"]
+categories = ["multimedia", "multimedia::video", "multimedia::audio", "network-programming"]
+
+[workspace.lints.rust]
+future_incompatible = "warn"
+nonstandard_style = "deny"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+perf = { level = "deny", priority = -1 }
+redundant_clone = "deny"
+
+[workspace.dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "net", "io-util", "sync", "time", "macros", "signal"] }
+thiserror = "2"
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+mdns-sd = "0.13"
+plist = "1"
+bytes = "1"
+clap = { version = "4", features = ["derive"] }
+aes = "0.8"
+ctr = "0.9"
+sha2 = "0.10"
+ed25519-dalek = { version = "2", features = ["rand_core"] }
+x25519-dalek = { version = "2", features = ["static_secrets"] }
+rand = "0.8"
+hex = "0.4"
+cbc = "0.1"
+cpal = "0.18"
+ffmpeg-next = "9.1"
+openh264 = "0.9"
+winit = "0.30"
+wgpu = "24"
+
+airplay-core = { path = "crates/airplay-core" }
+airplay-fairplay = { path = "crates/airplay-fairplay" }
+airplay-protocol = { path = "crates/airplay-protocol" }
+airplay-media = { path = "crates/airplay-media" }
+airplay-ui = { path = "crates/airplay-ui" }

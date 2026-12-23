@@ -1,0 +1,30 @@
+[package]
+name = "airplay-media"
+description = "Video and audio decoding, adaptive jitter buffering, DSP volume mixer, and cpal playback for RustPlay"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[features]
+default = ["ffmpeg", "openh264"]
+ffmpeg = ["dep:ffmpeg-next"]
+openh264 = ["dep:openh264"]
+
+[dependencies]
+airplay-core.workspace = true
+cpal.workspace = true
+ffmpeg-next = { workspace = true, optional = true }
+openh264 = { workspace = true, optional = true }
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+openh264.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,10 @@
+# Copy this file to `.cargo/config.toml` when building with the default `ffmpeg` feature on Windows.
+# `.cargo/config.toml` is gitignored so your local toolchain paths are never committed.
+
+[env]
+# Path to your local FFmpeg development SDK directory containing `bin/`, `include/`, and `lib/`.
+FFMPEG_DIR = { value = "third_party/ffmpeg", relative = true }
+
+# Path to LLVM's `bin` directory containing `libclang.dll` (required by `bindgen` for `ffmpeg-sys-next`).
+# Adjust if LLVM is installed in a custom location.
+LIBCLANG_PATH = "C:\\Program Files\\LLVM\\bin"

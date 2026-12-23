@@ -1,0 +1,17 @@
+[package]
+name = "airplay-core"
+description = "Core types, configuration, frame DTOs, volume control, and media traits for RustPlay AirPlay receiver"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+thiserror.workspace = true
+
+[lints]
+workspace = true

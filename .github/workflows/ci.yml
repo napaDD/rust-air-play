@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  fmt:
+    name: Format Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - run: cargo fmt --all -- --check
+
+  check-and-test:
+    name: Check & Test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Install Linux system libraries for cpal and winit
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libasound2-dev \
+            libxkbcommon-dev \
+            libwayland-dev \
+            libx11-dev \
+            libxi-dev \
+            libxcursor-dev \
+            libxrandr-dev \
+            pkg-config
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Clippy core, fairplay, protocol, and UI crates
+        run: cargo clippy -p airplay-core -p airplay-fairplay -p airplay-protocol -p airplay-ui --all-targets -- -D warnings
+
+      - name: Test core, fairplay, protocol, and UI crates
+        run: cargo test -p airplay-core -p airplay-fairplay -p airplay-protocol -p airplay-ui
+
+      - name: Verify airplay-protocol without default fairplay feature
+        run: |
+          cargo check -p airplay-protocol --no-default-features
+          cargo test -p airplay-protocol --no-default-features
+
+      - name: Clippy and test airplay-media (OpenH264 only, no external FFmpeg SDK)
+        run: |
+          cargo clippy -p airplay-media --no-default-features --features openh264 --all-targets -- -D warnings
+          cargo test -p airplay-media --no-default-features --features openh264
+
+      - name: Clippy and test airplay-app (OpenH264 only, no external FFmpeg SDK)
+        run: |
+          cargo clippy -p airplay-app --no-default-features --features openh264 --all-targets -- -D warnings
+          cargo test -p airplay-app --no-default-features --features openh264

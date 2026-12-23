@@ -1,0 +1,12 @@
+/target
+/dist
+/third_party
+/.cargo/config.toml
+*.h264
+*.log
+*.pdb
+.env
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

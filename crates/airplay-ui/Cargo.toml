@@ -1,0 +1,21 @@
+[package]
+name = "airplay-ui"
+description = "Native winit and wgpu GPU YUV-to-RGB renderer with CAS sharpening and unified volume OSD for RustPlay"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+airplay-core.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+wgpu.workspace = true
+winit.workspace = true
+
+[lints]
+workspace = true
