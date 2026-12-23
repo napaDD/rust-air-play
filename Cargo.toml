@@ -11,7 +11,7 @@ resolver = "2"
 
 [workspace.package]
 edition = "2024"
-version = "0.2.1"
+version = "0.2.2"
 license = "MIT"
 repository = "https://github.com/napaDD/rust-air-play"
 homepage = "https://github.com/napaDD/rust-air-play#readme"

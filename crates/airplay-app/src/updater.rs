@@ -352,6 +352,89 @@ Add-Type -AssemblyName PresentationFramework
         Ok(())
     }
 
+    enum LaunchOutcome {
+        Launched,
+        Cancelled,
+    }
+
+    fn wait_for_file_unlocked(path: &Path) {
+        for attempt in 0..10 {
+            match fs::OpenOptions::new().read(true).write(true).open(path) {
+                Ok(_) => return,
+                Err(err) if matches!(err.raw_os_error(), Some(32 | 33)) && attempt < 9 => {
+                    std::thread::sleep(std::time::Duration::from_millis(350));
+                }
+                Err(_) => return,
+            }
+        }
+    }
+
+    fn launch_installer_elevated(installer_path: &Path) -> Result<LaunchOutcome, String> {
+        wait_for_file_unlocked(installer_path);
+
+        let script = r#"
+$ErrorActionPreference = 'Stop'
+$argsList = @('/SILENT', '/CLOSEAPPLICATIONS', '/RESTARTAPPLICATIONS', '/LAUNCH')
+for ($i = 0; $i -lt 8; $i++) {
+    try {
+        Start-Process -FilePath $env:RUSTPLAY_INSTALLER -ArgumentList $argsList -Verb RunAs
+        exit 0
+    }
+    catch {
+        $ex = $_.Exception
+        if ($ex -isnot [System.ComponentModel.Win32Exception] -and $ex.InnerException -is [System.ComponentModel.Win32Exception]) {
+            $ex = $ex.InnerException
+        }
+        $code = if ($ex -is [System.ComponentModel.Win32Exception]) { $ex.NativeErrorCode } else { -1 }
+        if ($code -eq 1223) {
+            Write-Output 'CANCELLED'
+            exit 0
+        }
+        if (($code -eq 32 -or $code -eq 33) -and $i -lt 7) {
+            Start-Sleep -Milliseconds 600
+            continue
+        }
+        [Console]::Error.WriteLine($_.Exception.Message)
+        exit 1
+    }
+}
+exit 1
+"#;
+
+        let output = Command::new("powershell.exe")
+            .creation_flags(CREATE_NO_WINDOW)
+            .stdin(Stdio::null())
+            .env("RUSTPLAY_INSTALLER", installer_path)
+            .args([
+                "-NoProfile",
+                "-NonInteractive",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-Command",
+                script,
+            ])
+            .output()
+            .map_err(|err| format!("failed to invoke powershell.exe: {err}"))?;
+
+        if output.status.success() {
+            if String::from_utf8_lossy(&output.stdout).trim() == "CANCELLED" {
+                Ok(LaunchOutcome::Cancelled)
+            } else {
+                Ok(LaunchOutcome::Launched)
+            }
+        } else {
+            let stderr = String::from_utf8_lossy(&output.stderr).trim().to_owned();
+            if stderr.is_empty() {
+                Err(format!(
+                    "elevated installer launch failed (exit {})",
+                    output.status
+                ))
+            } else {
+                Err(stderr)
+            }
+        }
+    }
+
     pub(super) fn check_and_prompt_update(ui: UiHandle) {
         let Some(tag) = fetch_latest_tag() else {
             return;
@@ -444,17 +527,12 @@ Add-Type -AssemblyName PresentationFramework
             "verified update installer; launching silent upgrade"
         );
 
-        match Command::new(&installer_path)
-            .args([
-                "/SILENT",
-                "/CLOSEAPPLICATIONS",
-                "/RESTARTAPPLICATIONS",
-                "/LAUNCH",
-            ])
-            .spawn()
-        {
-            Ok(_) => {
+        match launch_installer_elevated(&installer_path) {
+            Ok(LaunchOutcome::Launched) => {
                 ui.request_shutdown();
+            }
+            Ok(LaunchOutcome::Cancelled) => {
+                info!("user cancelled UAC elevation for update installer");
             }
             Err(err) => {
                 error!(error = %err, "failed to launch update installer");
